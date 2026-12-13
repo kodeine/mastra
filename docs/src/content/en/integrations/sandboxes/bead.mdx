@@ -1,0 +1,91 @@
+---
+title: "Bead | Sandbox"
+description: "Run Mastra workspace commands in bead cloud sandboxes through the E2B-compatible Bead provider."
+packages:
+  - "@mastra/bead"
+---
+
+# Bead
+
+Executes commands in isolated [bead](https://bead.run) cloud sandboxes using
+the `@mastra/bead` provider. The provider uses the same workspace interface as
+`@mastra/e2b` and selects bead's E2B-compatible service endpoints.
+
+## Installation
+
+```bash npm2yarn
+npm install @mastra/bead
+```
+
+Set `BEAD_API_KEY` in the environment, then add a `BeadSandbox` to a workspace:
+
+```typescript
+import { Agent } from '@mastra/core/agent'
+import { Workspace } from '@mastra/core/workspace'
+import { BeadSandbox } from '@mastra/bead'
+
+const workspace = new Workspace({
+  sandbox: new BeadSandbox({
+    template: 'base',
+    timeout: 60_000,
+  }),
+})
+
+const agent = new Agent({
+  id: 'bead-agent',
+  name: 'Bead agent',
+  instructions: 'You are a coding assistant working in this workspace.',
+  model: '__GATEWAY_ANTHROPIC_MODEL_SONNET__',
+  workspace,
+})
+```
+
+Bead's compatibility surface supports existing templates. The default template is `base`. Pass a template ID to use another template available to your organization.
+The provider does not use Mastra's E2B template builder.
+
+## Provider registration
+
+For editor sandbox configuration, register `beadSandboxProvider`:
+
+```typescript
+import { MastraEditor } from '@mastra/editor'
+import { beadSandboxProvider } from '@mastra/bead'
+
+const editor = new MastraEditor({
+  sandboxes: { [beadSandboxProvider.id]: beadSandboxProvider },
+})
+```
+
+## Factory sessions
+
+For Mastra Factory sessions, use `BeadFactorySandbox` with an existing bead
+template:
+
+```typescript
+import { MastraFactory } from '@mastra/factory'
+import { BeadFactorySandbox } from '@mastra/bead'
+
+const factory = new MastraFactory({
+  sandbox: new BeadFactorySandbox({
+    template: 'base',
+  }),
+})
+```
+
+Factory sessions use the configured template and session id. Repository setup
+runs in the session; bead's E2B template builder is not used.
+
+## Constructor parameters
+
+`BeadSandbox` accepts the E2B workspace options that apply to bead. Its API
+endpoint and domain are selected by the provider. Set `apiKey` explicitly or
+use `BEAD_API_KEY`.
+
+- `template` selects an existing bead template.
+- `timeout` sets the sandbox lifetime in milliseconds.
+- `env` sets environment variables in the sandbox.
+- `metadata` adds metadata to the sandbox.
+- `apiKey` sets the bead API key.
+
+See the [WorkspaceSandbox interface](/reference/workspace/sandbox) for the
+common command, process, and filesystem methods.

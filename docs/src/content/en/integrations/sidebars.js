@@ -318,6 +318,7 @@ const sidebars = {
           },
         },
         { type: 'doc', id: 'sandboxes/blaxel', label: 'Blaxel', customProps: { icon: '/img/integrations/blaxel.svg' } },
+        { type: 'doc', id: 'sandboxes/bead', label: 'Bead' },
         {
           type: 'doc',
           id: 'sandboxes/cloudflare-sandbox',
