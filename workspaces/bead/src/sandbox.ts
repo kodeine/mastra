@@ -28,6 +28,9 @@ export class BeadSandbox extends E2BSandbox {
     if (!apiKey?.trim()) {
       throw new Error('Set BEAD_API_KEY or pass apiKey to BeadSandbox.');
     }
+    if (process.env.E2B_SANDBOX_URL || process.env.E2B_DEBUG?.toLowerCase() === 'true') {
+      throw new Error('Unset E2B_SANDBOX_URL and disable E2B_DEBUG before connecting to bead.');
+    }
     const template = options.template ?? 'base';
     super({
       ...options,
